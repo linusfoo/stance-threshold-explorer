@@ -96,7 +96,7 @@ function drawHero() {
   const g = el("g", {}, svg);
   hero.nodes = C.s.map((s, i) => el("circle", { class: "c", r: W < 500 ? 1.9 : 2.4, cx: 0, cy: 0 }, g));
   const sg = el("g", { class: "spot-ring" }, svg);
-  el("circle", { r: 7.5, class: "spot-pulse" }, sg); el("circle", { r: 7.5, fill: "none", stroke: "var(--field-ink)", "stroke-width": 2 }, sg);
+  el("circle", { r: 7.5, fill: "none", stroke: "var(--field-ink)", "stroke-width": 2 }, sg);
   hero.spot = sg;
   hero.x = x; hero.lanes = lanes; hero.L = L; hero.R = R;
   setHero(hero.who, true);
@@ -126,23 +126,18 @@ function setHero(who, instant) {
     <span class="chips">${A.map(a => `<span class="chip${a === who ? " on" : ""}" style="--c:${COL[a]}"><span class="sw"></span>${nm(a)}: <b>${LANE[C[a][SPOT]]}</b></span>`).join("")}</span>`;
   for (const b of $("hero-who").children) {
     b.setAttribute("aria-checked", String(b.dataset.a === who)); b.tabIndex = b.dataset.a === who ? 0 : -1;
-    if (b.dataset.a === who) { const t = b.querySelector(".pc-tick"), t2 = t.cloneNode(); t.replaceWith(t2); }   // restart the dwell bar
   }
 }
-// persona cards; they take turns on their own until someone picks one
-const DWELL = 5200, auto = { on: !reduced, t: 0, seen: true };
-function stopAuto() { auto.on = false; clearTimeout(auto.t); $("hero-who").classList.remove("auto"); }
-function autoNext() { if (!auto.on) return; if (auto.seen) setHero(A[(A.indexOf(hero.who) + 1) % A.length]); auto.t = setTimeout(autoNext, DWELL); }
 function buildPersonaCards() {
-  const box = $("hero-who"); box.innerHTML = ""; box.style.setProperty("--dwell", DWELL + "ms");
+  const box = $("hero-who"); box.innerHTML = "";
   for (const a of A) {
     const share = k => [...C[a]].filter(l => l === k).length / NC;
     const b = document.createElement("button");
     b.type = "button"; b.className = "pcard"; b.dataset.a = a; b.setAttribute("role", "radio"); b.style.setProperty("--c", COL[a]);
     b.innerHTML = `<span class="pc-name"><span class="sw"></span>${nm(a)}</span><span class="pc-tag">${TAG[a]}</span>
       <span class="pc-bar" title="Support, Neutral, Oppose"><i style="flex:${share("S")}"></i><i class="n" style="flex:${share("N")}"></i><i style="flex:${share("O")}"></i></span>
-      <span class="pc-num"><b>${pct(STANCE[a])}</b> take a side<span class="thr"> · threshold ${fmt(TAU[a])}</span></span><span class="pc-tick"></span>`;
-    b.onclick = () => { stopAuto(); setHero(a); };
+      <span class="pc-num"><b>${pct(STANCE[a])}</b> <span class="lbl">take a side</span><span class="thr"> · threshold ${fmt(TAU[a])}</span></span>`;
+    b.onclick = () => setHero(a);
     box.appendChild(b);
   }
   box.onkeydown = ev => {   // arrow keys move within the group
@@ -150,11 +145,9 @@ function buildPersonaCards() {
     const bs = [...box.children], i = bs.indexOf(document.activeElement); if (i < 0) return;
     const j = (i + (ev.key === "ArrowRight" ? 1 : bs.length - 1)) % bs.length; bs[j].focus(); bs[j].click(); ev.preventDefault();
   };
-  if (auto.on) box.classList.add("auto");
 }
 buildPersonaCards();
 $("loading").classList.add("hidden");
-new IntersectionObserver(es => { auto.seen = es[0].isIntersecting; }).observe($("fig-hero"));
 
 /* ---------------- 1. be the annotator ---------------- */
 const PARA = [...D.paraphrases].sort((a, b) => a.s - b.s);
@@ -187,7 +180,7 @@ function renderNChoice() {
 function updatePrecisionHint() {
   const p = precision[ann.n];
   $("ann-precision").textContent = p == null ? "More comments give a more precise estimate of your threshold."
-    : `With ${ann.n} comments your threshold is typically pinned down to within about ±${p.toFixed(0)} on the ruler, where ${nm("A2")} and ${nm("A3")} sit 14 apart. More comments make it more precise.`;
+    : `With ${ann.n} comments your threshold is typically pinned down to within about ±${p.toFixed(0)} on the stance-strength score, where ${nm("A2")} and ${nm("A3")} sit 14 apart. More comments make it more precise.`;
 }
 function startAnnotate() {
   ann.items = pickItems(ann.n, rng(Date.now() % 100000)); ann.labels = []; ann.i = 0;
@@ -222,6 +215,7 @@ function finishAnnotate() {
   ann.fit = fitCurve(s, y);
   $("ann-task").classList.add("hidden"); $("ann-result").classList.remove("hidden");
   renderVerdict(); drawCurves(); drawYouTopics(); if (typed.last) renderTyped(typed.last);
+  buildSnaps(); drawRuler(); buildPresets(); if (toy.names.includes("You")) { toy.y = youPar(); buildToyControls(); }
   $("ann-result").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
 }
 function renderVerdict() {
@@ -254,11 +248,11 @@ function drawCurves() {
     const st = ann.labels[i] !== "N", cy = st ? T - 2 - r() * 10 : B + 2 + r() * 10;
     const c = el("circle", { cx: x(it.s), cy, r: 5, style: st ? `fill:${COL.You}` : `fill:var(--paper);stroke:${COL.You};stroke-width:2`, tabindex: 0 }, svg);
     const lab = { S: "Support", N: "Neutral", O: "Oppose" }[ann.labels[i]];
-    const html = `<b>You: ${lab}</b> · ruler ${fmt(it.s)}<br>${esc(it.text.slice(0, 160))}${it.text.length > 160 ? "…" : ""}`;
+    const html = `<b>You: ${lab}</b> · score ${fmt(it.s)}<br>${esc(it.text.slice(0, 160))}${it.text.length > 160 ? "…" : ""}`;
     c.onmouseenter = ev => showTip(ev, html); c.onmousemove = moveTip; c.onmouseleave = hideTip;
     c.onfocus = () => { const b = c.getBoundingClientRect(); showTip({ clientX: b.right, clientY: b.bottom }, html); }; c.onblur = hideTip;
   });
-  axisX(svg, x, B + 14, [-20, -10, 0, 10, 20], "Ruler score: how strongly the model reads a side", W);
+  axisX(svg, x, B + 14, [-20, -10, 0, 10, 20], "Stance-strength score: how clearly the model reads a stance", W);
 }
 function topicChart(fig, series, opts = {}) {   // series: [{name, color, values[9], shape}] ; optional bars: values[9]
   const rowH = 26, gH = 22, H = 24 + D.topics.length * rowH + 3 * gH + 30, [svg, W] = canvas(fig, H);
@@ -282,6 +276,7 @@ function topicChart(fig, series, opts = {}) {   // series: [{name, color, values
   });
   return svg;
 }
+const youNeutral = () => { let v = 0; for (let i = 0; i < NC; i++) v += sig(ann.fit.k * (C.s[i] - ann.fit.tau)); return 1 - v / NC; };
 function drawYouTopics() {
   const f = ann.fit, you = D.topics.map((_, t) => { let n = 0, v = 0; for (let i = 0; i < NC; i++) if (C.t[i] === t) { n++; v += sig(f.k * (C.s[i] - f.tau)); } return v / n; });
   ann.topicShare = you;
@@ -372,14 +367,16 @@ function drawRuler() {
   const top = Math.max(...bins.map(b => b.n)), h = n => (Math.sqrt(n) / Math.sqrt(top)) * (B - T);
   pg.bars = bins.map(b => el("rect", { x: x(b.lo) + 1, width: x(b.lo + 1) - x(b.lo) - 2, y: B - h(b.n), height: h(b.n), rx: 2 }, svg));
   pg.binLo = bins.map(b => b.lo);
-  A.forEach(a => el("line", { x1: x(TAU[a]), x2: x(TAU[a]), y1: B + 4, y2: B + 14, "stroke-width": 3, style: `stroke:${COL[a]}` }, svg));
-  stackNames(svg, A.map(a => [a, TAU[a]]), x, B + 27, 15, L, R);
+  const gates = A.map(a => [a, TAU[a]]); if (ann.fit) gates.push(["You", ann.fit.tau]);
+  gates.forEach(([a, v]) => el("line", { x1: x(v), x2: x(v), y1: B + 4, y2: B + 14, "stroke-width": 3, style: `stroke:${COL[a]}` }, svg));
+  stackNames(svg, gates, x, B + 27, 15, L, R);
   txt(svg, L, H - 4, "← reads as Neutral", {}); txt(svg, R, H - 4, "reads as taking a side →", { "text-anchor": "end" });
   const g = el("g", { class: "handle", tabindex: 0, role: "slider", "aria-label": "Threshold", "aria-valuemin": SMIN, "aria-valuemax": SMAX }, svg);
   el("rect", { x: -14, y: T - 30, width: 28, height: B - T + 36, fill: "transparent" }, g);
-  el("line", { x1: 0, x2: 0, y1: T - 22, y2: B + 2, "stroke-width": 3, style: "stroke:var(--you)" }, g);
-  el("rect", { x: -26, y: T - 34, width: 52, height: 22, rx: 11, style: "fill:var(--you)" }, g);
-  pg.lab = txt(g, 0, T - 19, "", { "text-anchor": "middle", style: "fill:#fff", "font-weight": 600 });
+  el("line", { x1: 0, x2: 0, y1: T - 22, y2: B + 2, "stroke-width": 3, style: "stroke:var(--ink)" }, g);
+  el("rect", { x: -34, y: T - 34, width: 68, height: 22, rx: 6, style: "fill:var(--ink)" }, g);
+  el("rect", { class: "hring", x: -38, y: T - 38, width: 76, height: 30, rx: 9 }, g);
+  pg.lab = txt(g, 0, T - 19, "", { "text-anchor": "middle", style: "fill:var(--paper)", "font-weight": 600 });
   pg.handle = g; pg.x = x;
   let drag = false;
   const set = ev => { const b = svg.getBoundingClientRect(); setCut(Math.round(inv(((ev.clientX - b.left) / b.width) * W) * 2) / 2); };
@@ -397,18 +394,22 @@ function setCut(v, init) {
   pg.cut = Math.max(SMIN, Math.min(SMAX, v));
   pg.handle.setAttribute("transform", `translate(${pg.x(pg.cut)},0)`);
   pg.handle.setAttribute("aria-valuenow", pg.cut); pg.handle.setAttribute("aria-valuetext", `threshold ${fmt(pg.cut)}`);
-  pg.lab.textContent = fmt(pg.cut);
+  pg.lab.textContent = `‹ ${fmt(pg.cut)} ›`;
   pg.bars.forEach((b, i) => { b.style.fill = pg.binLo[i] + 0.5 >= pg.cut ? "var(--model)" : "var(--neutral)"; });
   [...$("pg-snaps").children].forEach(b => b.classList.toggle("on", Math.abs(+b.dataset.v - pg.cut) < 0.26));
   const lab = modelLab(pg.cut), share = topicShare(lab), neu = lab.filter(l => l === "N").length / NC;
-  $("pg-stats").innerHTML = `<div class="stat"><div class="k">Labelled Neutral</div><div class="v">${pct(neu)}</div><div class="sub">${A.map(a => `${nm(a)} ${pct(1 - STANCE[a])}`).join(", ")}</div></div>` +
+  $("pg-stats").innerHTML = `<div class="stat"><div class="k">Labelled Neutral</div><div class="v">${pct(neu)}</div><div class="sub">${A.map(a => `${nm(a)} ${pct(1 - STANCE[a])}`).join(", ")}${ann.fit ? `, you about ${pct(youNeutral())}` : ""}</div></div>` +
     A.map(a => { let ok = 0; for (let i = 0; i < NC; i++) if (lab[i] === C[a][i]) ok++; return `<div class="stat"><div class="k"><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${COL[a]}"></span>Matches ${nm(a)}</div><div class="v">${pct(ok / NC)}</div><div class="sub">κ = ${kappa(lab, [...C[a]]).toFixed(2)}</div></div>`; }).join("");
-  topicChart($("fig-pg-topics"), A.map(a => ({ name: nm(a), color: COL[a], values: SHARE[a], shape: "tick" })), { bars: share, barColor: "var(--neutral)" });
+  const ser = A.map(a => ({ name: nm(a), color: COL[a], values: SHARE[a], shape: "tick" }));
+  if (ann.fit && ann.topicShare) ser.push({ name: "You", color: COL.You, values: ann.topicShare, shape: "diamond" });
+  topicChart($("fig-pg-topics"), ser, { bars: share, barColor: "var(--neutral)" });
   const mw = D.topics.findIndex(t => t.key === "minimum_wage"), sv = D.topics.findIndex(t => t.key === "surveillance");
-  $("pg-caption").textContent = `Grey bars: each topic's stance share with the line at ${fmt(pg.cut)}. Coloured ticks: each annotator's own stance share. At this line ${pct(share[mw])} of the minimum wage comments and ${pct(share[sv])} of the mass surveillance comments take a side.`;
+  $("pg-caption").textContent = `Grey bars: each topic's stance share with the line at ${fmt(pg.cut)}. Coloured ticks: each annotator's own stance share.${ann.fit ? " Pink diamonds: your stance share from your curve in section 1." : ""} At this line ${pct(share[mw])} of the minimum wage comments and ${pct(share[sv])} of the mass surveillance comments take a side.`;
 }
 function buildSnaps() {
-  const items = [...A.map(a => ({ v: TAU[a], label: `${nm(a)}'s threshold`, color: COL[a] })), { v: 0, label: "Model's own default" }];
+  const items = [...A.map(a => ({ v: TAU[a], label: `${nm(a)}'s threshold`, color: COL[a] }))];
+  if (ann.fit) items.push({ v: ann.fit.tau, label: "Your threshold", color: COL.You });
+  items.push({ v: 0, label: "Model's own default" });
   $("pg-snaps").innerHTML = "";
   for (const it of items) {
     const b = document.createElement("button"); b.type = "button"; b.dataset.v = it.v;
@@ -423,14 +424,25 @@ const GRID = makeGrid(D.topics.map(t => D.ordinal.topic_mean[t.key]), cnt.map(c 
 const OA = D.ordinal.annotators;
 const toPar = o => ({ width: +(o.c2 - o.c1).toFixed(2), centre: +((o.c1 + o.c2) / 2).toFixed(2), noise: +o.noise.toFixed(2), pi: +o.pi.toFixed(3) });
 const PRESETS = [["A1", "A2"], ["A1", "A3"], ["A2", "A3"]];
-const toy = { names: ["A1", "A2"], x: toPar(OA.A1), y: toPar(OA.A2) };
+const toy = { names: ["A1", "A2"], x: toPar(OA.A1), y: toPar(OA.A2), preset: "A1-A2" };
+// The visitor has a threshold and sharpness on the stance-strength score, not ordinal-model parameters. Band width: the straight
+// line through A1-A3's (threshold, band width) pairs. Centre and side-reversal rate: A1-A3's average, since 10-40 labels cannot
+// estimate them. Noise: A1-A3's average, scaled by how much flatter or sharper the visitor's curve is than theirs.
+const mean = xs => xs.reduce((s, v) => s + v, 0) / xs.length;
+function youPar() {
+  const ws = A.map(a => OA[a].c2 - OA[a].c1), ts = A.map(a => TAU[a]), mt = mean(ts), mw = mean(ws);
+  const slope = A.reduce((s, _, i) => s + (ts[i] - mt) * (ws[i] - mw), 0) / A.reduce((s, _, i) => s + (ts[i] - mt) ** 2, 0);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), mb = mean(A.map(a => D.curves[a].b));
+  return { width: +clamp(mw + slope * (ann.fit.tau - mt), 0.2, 4).toFixed(2), centre: +mean(A.map(a => (OA[a].c1 + OA[a].c2) / 2)).toFixed(2),
+    noise: +clamp(mean(A.map(a => OA[a].noise)) * mb / ann.fit.k, 0.05, 1.2).toFixed(2), pi: +mean(A.map(a => OA[a].pi)).toFixed(3) };
+}
 const SL = [["width", "Neutral band width", 0.2, 4, 0.05, v => v.toFixed(2)], ["centre", "Band centre", -1.5, 1.5, 0.05, v => fmt(v)],
   ["noise", "Noise", 0.02, 1.2, 0.01, v => v.toFixed(2)], ["pi", "Reads the side reversed", 0, 0.3, 0.005, v => pct(v)]];
 function buildToyControls() {
   for (const [key, side] of [["x", 0], ["y", 1]]) {
     const box = $(key === "x" ? "toy-x" : "toy-y"), name = toy.names[side], c = COL[name];
     box.style.setProperty("--c", c);
-    box.innerHTML = `<h4><span class="sw"></span>${nm(name)}</h4>` + SL.map(([k, lab, mn, mx, st]) => `<label class="slider"><span>${lab}</span><output id="o-${key}-${k}"></output>
+    box.innerHTML = `<h3><span class="sw"></span>${nm(name)}</h3>` + SL.map(([k, lab, mn, mx, st]) => `<label class="slider"><span>${lab}</span><output id="o-${key}-${k}"></output>
       <input type="range" min="${mn}" max="${mx}" step="${st}" value="${toy[key][k]}" data-k="${k}" aria-label="${nm(name)} ${lab}"></label>`).join("");
     box.querySelectorAll("input").forEach(inp => (inp.oninput = () => { toy[key][inp.dataset.k] = +inp.value; scheduleToy(); }));
   }
@@ -443,16 +455,16 @@ function renderToy() {
   for (const key of ["x", "y"]) for (const [k, , , , , f] of SL) $(`o-${key}-${k}`).textContent = f(toy[key][k]);
   const px = fromPar(toy.x), py = fromPar(toy.y), M = table(GRID, px, py), sp = shapley(GRID, px, py);
   // bands on the hidden scale
-  { const fig = $("fig-toy-bands"), H = 150, [svg, W] = canvas(fig, H), L = 60, R = W - 10, x = v => L + ((v + 3) / 6) * (R - L);
+  { const fig = $("fig-toy-bands"), narrow = (fig.clientWidth || 720) < 520, off = narrow ? 18 : 0, H = 150 + off, [svg, W] = canvas(fig, H), L = 60, R = W - 10, x = v => L + ((v + 3) / 6) * (R - L);
     const dens = GRID.th.map((t, i) => [t, GRID.w[i]]).filter(([t], i) => t >= -3 && t <= 3 && i % 10 === 0), top = Math.max(...dens.map(d => d[1]));
     el("path", { d: "M" + dens.map(([t, w]) => `${x(t).toFixed(1)},${(44 - (w / top) * 34).toFixed(1)}`).join("L"), fill: "none", stroke: "var(--muted)", "stroke-width": 1.5 }, svg);
-    txt(svg, L, 56, "← opposes", {}); txt(svg, R, 56, "supports →", { "text-anchor": "end" }); txt(svg, (L + R) / 2, 56, "hidden position of a comment", { "text-anchor": "middle" });
-    [[px, toy.names[0], 80], [py, toy.names[1], 118]].forEach(([p, n, y]) => {
+    txt(svg, L, 56, "← opposes", {}); txt(svg, R, 56, "supports →", { "text-anchor": "end" }); txt(svg, (L + R) / 2, narrow ? 74 : 56, "hidden position of a comment", { "text-anchor": "middle" });
+    [[px, toy.names[0], 80 + off], [py, toy.names[1], 118 + off]].forEach(([p, n, y]) => {
       txt(svg, 0, y + 5, nm(n), { "font-weight": 600, style: `fill:${COL[n]}` });
       el("line", { x1: L, x2: R, y1: y, y2: y, stroke: "var(--rule)", "stroke-width": 8, "stroke-linecap": "round" }, svg);
       const a = Math.max(-3, p.c1), b = Math.min(3, p.c2);
-      el("rect", { x: x(a), y: y - 9, width: Math.max(0, x(b) - x(a)), height: 18, rx: 9, style: `fill:${COL[n]}`, opacity: 0.85 }, svg);
-      txt(svg, (x(a) + x(b)) / 2, y + 4, "Neutral", { "text-anchor": "middle", style: "fill:#fff", "font-weight": 600 });
+      el("rect", { x: x(a), y: y - 9, width: Math.max(0, x(b) - x(a)), height: 18, rx: 9, style: `fill:${COL[n]}`, }, svg);
+      txt(svg, (x(a) + x(b)) / 2, y + 4, "Neutral", { "text-anchor": "middle", class: "on-c", "font-weight": 600 });
     }); }
   // table
   { const fig = $("fig-toy-table"), cs0 = Math.min(64, ((fig.clientWidth || 300) - 70) / 3), [svg, W] = canvas(fig, 40 + 3 * cs0 + 34, 240), cs = Math.min(64, (W - 70) / 3), L = 60, T = 40, labs = ["Oppose", "Neutral", "Support"];
@@ -486,22 +498,19 @@ function renderToy() {
 }
 function buildPresets() {
   const items = PRESETS.map(([a, b]) => ({ value: `${a}-${b}`, label: `${nm(a)} and ${nm(b)}` })).concat([{ value: "same", label: "Same band, noise only" }]);
-  radio($("toy-presets"), items, "A1-A2", v => {
+  if (ann.fit) items.push(...A.map(a => ({ value: `${a}-You`, label: `${nm(a)} and you` })));
+  radio($("toy-presets"), items, toy.preset, v => {
+    toy.preset = v;
     if (v === "same") { toy.names = ["A1", "A3"]; toy.x = toPar(OA.A1); toy.y = { ...toPar(OA.A1) }; }
-    else { const [a, b] = v.split("-"); toy.names = [a, b]; toy.x = toPar(OA[a]); toy.y = toPar(OA[b]); }
+    else { const [a, b] = v.split("-"); toy.names = [a, b]; toy.x = toPar(OA[a]); toy.y = b === "You" ? youPar() : toPar(OA[b]); }
     buildToyControls();
   });
+  $("toy-you").classList.toggle("hidden", !ann.fit);
 }
 
 /* ---------------- boot ---------------- */
 drawHero(); buildSnaps(); drawRuler(); buildPresets(); buildToyControls(); renderNChoice();
 setTimeout(estimatePrecision, 50);
-if (!reduced) {   // one orchestrated moment: comments start Neutral, then settle into A1's lanes, then the personas take turns
-  hero.nodes.forEach((n, i) => { n.style.transition = "none"; n.style.transform = `translate(${hero.x(HX[i]).toFixed(1)}px, ${heroY(i, "N").toFixed(1)}px)`; n.style.fill = "var(--field-dim)"; });
-  hero.spot.style.transition = "none"; hero.spot.style.transform = `translate(${hero.x(HX[SPOT]).toFixed(1)}px, ${heroY(SPOT, "N").toFixed(1)}px)`;
-  setTimeout(() => setHero("A1"), 80);   // a timer, not an animation frame: frames never fire in a background tab
-  auto.t = setTimeout(autoNext, DWELL);
-}
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
   drawHero(); drawRuler(); renderToy(); if (ann.fit && !$("ann-result").classList.contains("hidden")) { drawCurves(); drawYouTopics(); } if (typed.last) renderTyped(typed.last);
 }, 150); });
