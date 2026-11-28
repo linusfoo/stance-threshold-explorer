@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="hero" id="top">
@@ -48,6 +48,64 @@
   <div class="finding"><div class="fv">19% <small>vs</small> 63%</div><p>of the universal basic income debate takes a side, depending on <b>whose labels</b> you trust.</p></div>
 </div>
 <p class="findings-take">The disagreement is not about <i>which side</i> a comment takes. It is about <i>how much</i> it has to say before it counts. That threshold is the core of what the paper calls an annotator's persona.</p>
+<div class="method" id="method">
+  <h2>How the study works</h2>
+  <p class="method-lede"><span class="fig-n">Figure 2.</span>From Reddit comments to corpus estimates and cheaper labelling, in five steps.</p>
+  <ol class="pipe">
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="75,949 comments, of which 1,000 are labelled by five annotators and 4,500 are kept for estimates">
+        <g class="pa-sheet"><rect x="16" y="8" width="34" height="44" rx="3"/><rect x="11" y="13" width="34" height="44" rx="3"/><rect x="6" y="18" width="34" height="44" rx="3"/></g>
+        <path class="pa-line" d="M12 29h22M12 36h22M12 43h22M12 50h13"/>
+        <text class="pa-tb" x="31" y="84" text-anchor="middle">75,949</text><text class="pa-t" x="31" y="100" text-anchor="middle">comments</text>
+        <path class="pa-line" d="M56 34C72 34 68 27 84 27M79 23l5 4-5 4M56 46C72 46 68 79 84 79M79 75l5 4-5 4"/>
+        <g class="pa-sheet"><rect x="90" y="14" width="20" height="26" rx="3"/><rect x="90" y="66" width="20" height="26" rx="3"/></g>
+        <text class="pa-tb" x="114" y="24">1,000</text><text class="pa-t" x="114" y="40">five annotators</text>
+        <text class="pa-tb" x="114" y="76">4,500</text><text class="pa-t" x="114" y="92">for estimates</text>
+      </svg></div>
+      <h3><span class="stage-n">1</span>Collect and label</h3>
+      <p>75,949 comments from Reddit's r/changemyview on nine topics. Five annotators label the same 1,000. Another 4,500 are kept for corpus estimates.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Five annotators, each with a persona model; three are learned well and two poorly">
+        <circle cx="24" cy="18" r="6.5" style="fill:var(--a1)"/><path d="M13 42a11 11 0 0 1 22 0z" style="fill:var(--a1)"/><path d="M24 46v7" class="pa-line"/><rect x="15" y="56" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a1)"/><path d="M19.5 65l3 3.5 6-7" class="pa-mark" style="stroke:var(--a1)"/><circle cx="62" cy="18" r="6.5" style="fill:var(--a2)"/><path d="M51 42a11 11 0 0 1 22 0z" style="fill:var(--a2)"/><path d="M62 46v7" class="pa-line"/><rect x="53" y="56" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a2)"/><path d="M57.5 65l3 3.5 6-7" class="pa-mark" style="stroke:var(--a2)"/><circle cx="100" cy="18" r="6.5" style="fill:var(--a3)"/><path d="M89 42a11 11 0 0 1 22 0z" style="fill:var(--a3)"/><path d="M100 46v7" class="pa-line"/><rect x="91" y="56" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a3)"/><path d="M95.5 65l3 3.5 6-7" class="pa-mark" style="stroke:var(--a3)"/><circle cx="138" cy="18" r="6.5" style="fill:var(--neutral)"/><path d="M127 42a11 11 0 0 1 22 0z" style="fill:var(--neutral)"/><path d="M138 46v7" class="pa-line"/><rect x="129" y="56" width="18" height="18" rx="4" class="pa-chip pa-off"/><path d="M134.5 61.5l7 7M141.5 61.5l-7 7" class="pa-mark pa-off"/><circle cx="176" cy="18" r="6.5" style="fill:var(--neutral)"/><path d="M165 42a11 11 0 0 1 22 0z" style="fill:var(--neutral)"/><path d="M176 46v7" class="pa-line"/><rect x="167" y="56" width="18" height="18" rx="4" class="pa-chip pa-off"/><path d="M172.5 61.5l7 7M179.5 61.5l-7 7" class="pa-mark pa-off"/>
+        <text class="pa-t" x="62" y="98" text-anchor="middle">learned well</text><text class="pa-t" x="157" y="98" text-anchor="middle">learned poorly</text>
+      </svg></div>
+      <h3><span class="stage-n">2</span>Train persona models</h3>
+      <p>A persona model is fine-tuned on one annotator's labels. Models learn three annotators well and two poorly, so the paper studies those three: Avery, Jack and Michael.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Three thresholds on a ruler, and the disagreement between Avery and Jack split into threshold 42%, reversed side 5% and unstructured 53%">
+        <text class="pa-t" x="10" y="14">Thresholds on the ruler</text>
+        <path class="pa-line" d="M10 32h180"/>
+        <path d="M124.5 23v18" class="pa-tick" style="stroke:var(--a1)"/><path d="M176.8 23v18" class="pa-tick" style="stroke:var(--a2)"/><path d="M115.6 23v18" class="pa-tick" style="stroke:var(--a3)"/>
+        <text class="pa-t" x="10" y="64">Avery and Jack's disagreement</text>
+        <rect x="10" y="71" width="74.6" height="13" rx="2" style="fill:var(--ink)"/><rect x="86.6" y="71" width="7" height="13" rx="2" style="fill:var(--a2)"/><rect x="95.6" y="71" width="94.4" height="13" rx="2" style="fill:var(--neutral)"/>
+        <text class="pa-tb pa-on-ink" x="47.3" y="81.5" text-anchor="middle">42%</text><text class="pa-tb" x="142.8" y="81.5" text-anchor="middle">53%</text>
+        <text class="pa-t" x="10" y="102">threshold</text><text class="pa-t" x="190" y="102" text-anchor="end">unstructured</text>
+      </svg></div>
+      <h3><span class="stage-n">3</span>Measure the disagreement</h3>
+      <p>A language model scores how strongly each comment takes a side, which places each annotator's threshold. An ordinal model splits each pair's disagreement into threshold, reversed side and unstructured.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Minimum wage comments that take a side: 53% under Avery's labels, 19% under Jack's, 43% under Michael's">
+        <text class="pa-t" x="10" y="14">Minimum wage: taking a side</text><text class="pa-t" x="10" y="38.5">Avery</text><rect x="60" y="28" width="58.3" height="13" rx="2" style="fill:var(--a1)"/><text class="pa-tb" x="124.3" y="39">53%</text><text class="pa-t" x="10" y="64.5">Jack</text><rect x="60" y="54" width="20.9" height="13" rx="2" style="fill:var(--a2)"/><text class="pa-tb" x="86.9" y="65">19%</text><text class="pa-t" x="10" y="90.5">Michael</text><rect x="60" y="80" width="47.3" height="13" rx="2" style="fill:var(--a3)"/><text class="pa-tb" x="113.3" y="91">43%</text>
+      </svg></div>
+      <h3><span class="stage-n">4</span>Estimate the corpus</h3>
+      <p>Each persona model labels the 4,500 comments. Prediction-powered inference corrects its bias with the 1,000 human labels. A topic's stance share differs by up to 34 points between annotators.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Accuracy of topic stance shares: 88.5% from 1,200 corrected labels, 71.6% from 3,000 labels with a majority vote">
+        <text class="pa-t" x="10" y="14">1,200 labels, corrected</text>
+        <rect x="10" y="21" width="132.8" height="13" rx="2" style="fill:var(--ink)"/><text class="pa-tb" x="149" y="32">88.5%</text>
+        <text class="pa-t" x="10" y="58">3,000 labels, majority vote</text>
+        <rect x="10" y="65" width="107.4" height="13" rx="2" style="fill:var(--neutral)"/><text class="pa-tb" x="123.5" y="76">71.6%</text>
+        <text class="pa-t" x="10" y="104">accuracy of topic stance shares</text>
+      </svg></div>
+      <h3><span class="stage-n">5</span>Label for less</h3>
+      <p>A threshold is systematic, so it can be corrected. One label per comment plus 100 shared comments beats three labels per comment. The same 100 comments calibrate a zero-shot LLM, lifting its topic-share accuracy from 41% to 76%.</p>
+    </li>
+  </ol>
+</div>
 <nav class="steps" aria-label="Sections">
   <a href="#annotate"><b>1</b><span>Label comments yourself</span><small>Find your own threshold</small></a>
   <a href="#typed"><b>2</b><span>Score your own comment</span><small>A model runs in your browser</small></a>
