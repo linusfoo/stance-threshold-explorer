@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -168,6 +168,60 @@
 <section id="paper" class="brief">
   <h2>The paper in brief</h2>
   <p>Five annotators labelled the same 1,000 r/changemyview comments on nine topics. We checked how consistently each one labels, took their disagreement apart, and trained a model on each person's labels to see what it learns.</p>
+  <h3>How the study works</h3>
+  <div class="pipe-wide">
+    <p class="pipe-cap"><span class="fig-n">Figure 2.</span>From Reddit comments to corpus estimates, in five steps.</p>
+    <ol class="pipe">
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Reddit comments on nine topics: 1,000 are labelled by five annotators and 4,500 are kept for estimates">
+        <g class="pa-sheet"><rect x="16" y="8" width="34" height="44" rx="3"/><rect x="11" y="13" width="34" height="44" rx="3"/><rect x="6" y="18" width="34" height="44" rx="3"/></g>
+        <path class="pa-line" d="M12 29h22M12 36h22M12 43h22M12 50h13"/>
+        <text class="pa-tb" x="31" y="84" text-anchor="middle">Reddit</text><text class="pa-t" x="31" y="100" text-anchor="middle">9 topics</text>
+        <path class="pa-line" d="M56 34C72 34 68 27 84 27M79 23l5 4-5 4M56 46C72 46 68 79 84 79M79 75l5 4-5 4"/>
+        <g class="pa-sheet"><rect x="90" y="14" width="20" height="26" rx="3"/><rect x="90" y="66" width="20" height="26" rx="3"/></g>
+        <text class="pa-tb" x="114" y="24">1,000</text><text class="pa-t" x="114" y="40">five annotators</text>
+        <text class="pa-tb" x="114" y="76">4,500</text><text class="pa-t" x="114" y="92">for estimates</text>
+      </svg></div>
+      <h4><span class="stage-n">1</span>Sample and label</h4>
+      <p>Comments come from Reddit's r/changemyview on nine topics. Five annotators label the same 1,000. A separate 4,500, 500 per topic, are kept for corpus estimates.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Polarity-reversal rate per annotator: 2.8%, 1.4% and 1.7% for the three kept, 16.6% and 19.8% for the two set aside">
+        <circle cx="22" cy="13" r="6.5" style="fill:var(--a1)"/><path d="M11 37a11 11 0 0 1 22 0z" style="fill:var(--a1)"/><path d="M22 41v6" class="pa-line"/><rect x="13" y="50" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a1)"/><path d="M17.5 59l3 3.5 6-7" class="pa-mark" style="stroke:var(--a1)"/><text class="pa-num" x="22" y="86" text-anchor="middle">2.8%</text><circle cx="61" cy="13" r="6.5" style="fill:var(--a2)"/><path d="M50 37a11 11 0 0 1 22 0z" style="fill:var(--a2)"/><path d="M61 41v6" class="pa-line"/><rect x="52" y="50" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a2)"/><path d="M56.5 59l3 3.5 6-7" class="pa-mark" style="stroke:var(--a2)"/><text class="pa-num" x="61" y="86" text-anchor="middle">1.4%</text><circle cx="100" cy="13" r="6.5" style="fill:var(--a3)"/><path d="M89 37a11 11 0 0 1 22 0z" style="fill:var(--a3)"/><path d="M100 41v6" class="pa-line"/><rect x="91" y="50" width="18" height="18" rx="4" class="pa-chip" style="stroke:var(--a3)"/><path d="M95.5 59l3 3.5 6-7" class="pa-mark" style="stroke:var(--a3)"/><text class="pa-num" x="100" y="86" text-anchor="middle">1.7%</text><circle cx="139" cy="13" r="6.5" style="fill:var(--neutral)"/><path d="M128 37a11 11 0 0 1 22 0z" style="fill:var(--neutral)"/><path d="M139 41v6" class="pa-line"/><rect x="130" y="50" width="18" height="18" rx="4" class="pa-chip pa-off"/><path d="M135.5 55.5l7 7M142.5 55.5l-7 7" class="pa-mark pa-off"/><text class="pa-num" x="139" y="86" text-anchor="middle">16.6%</text><circle cx="178" cy="13" r="6.5" style="fill:var(--neutral)"/><path d="M167 37a11 11 0 0 1 22 0z" style="fill:var(--neutral)"/><path d="M178 41v6" class="pa-line"/><rect x="169" y="50" width="18" height="18" rx="4" class="pa-chip pa-off"/><path d="M174.5 55.5l7 7M181.5 55.5l-7 7" class="pa-mark pa-off"/><text class="pa-num" x="178" y="86" text-anchor="middle">19.8%</text>
+        <text class="pa-t" x="100" y="106" text-anchor="middle">polarity-reversal rate</text>
+      </svg></div>
+      <h4><span class="stage-n">2</span>Screen the annotators</h4>
+      <p>Each annotator gets a polarity-reversal rate and a threshold sharpness. Three rarely reverse sides and two do so on 17–20% of stance-taking comments, so the paper studies the three: Avery, Jack and Michael.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Three thresholds on the stance-strength score, and the disagreement between Avery and Jack split into threshold 42%, reversal 5% and residual 53%">
+        <text class="pa-t" x="10" y="14">Thresholds on the score</text>
+        <path class="pa-line" d="M10 32h180"/>
+        <path d="M124.4 23v18" class="pa-tick" style="stroke:var(--a1)"/><path d="M176.7 23v18" class="pa-tick" style="stroke:var(--a2)"/><path d="M115.4 23v18" class="pa-tick" style="stroke:var(--a3)"/>
+        <text class="pa-t" x="10" y="64">Avery and Jack's disagreement</text>
+        <rect x="10" y="71" width="74.6" height="14" rx="2" style="fill:var(--ink)"/><rect x="86.6" y="71" width="7" height="14" rx="2" style="fill:var(--a2)"/><rect x="95.6" y="71" width="94.4" height="14" rx="2" class="pa-open"/>
+        <text class="pa-tb pa-on-ink" x="47.3" y="82.5" text-anchor="middle">42%</text><text class="pa-tb" x="142.8" y="82.5" text-anchor="middle">53%</text>
+        <text class="pa-t" x="10" y="103">threshold</text><text class="pa-t" x="190" y="103" text-anchor="end">residual</text>
+      </svg></div>
+      <h4><span class="stage-n">3</span>Model the disagreement</h4>
+      <p>A zero-shot model's stance-strength score places each annotator's threshold. An ordinal model splits each pair's disagreement into threshold, reversal and residual.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Average share of comments taking a side: 44% under Avery's labels, 24% under Jack's, 47% under Michael's">
+        <text class="pa-t" x="10" y="14">Comments taking a side</text><text class="pa-t" x="10" y="38.5">Avery</text><rect x="60" y="28" width="48.4" height="13" rx="2" style="fill:var(--a1)"/><text class="pa-tb" x="114.4" y="39">44%</text><text class="pa-t" x="10" y="64.5">Jack</text><rect x="60" y="54" width="26.4" height="13" rx="2" style="fill:var(--a2)"/><text class="pa-tb" x="92.4" y="65">24%</text><text class="pa-t" x="10" y="90.5">Michael</text><rect x="60" y="80" width="51.7" height="13" rx="2" style="fill:var(--a3)"/><text class="pa-tb" x="117.7" y="91">47%</text>
+      </svg></div>
+      <h4><span class="stage-n">4</span>Estimate the corpus</h4>
+      <p>A model trained on each annotator labels the 4,500 comments, and prediction-powered inference corrects its bias with held-out human labels. The minimum wage debate differs most: 53% against 19%.</p>
+    </li>
+    <li class="stage">
+      <div class="stage-art"><svg viewBox="0 0 200 116" role="img" aria-label="Topic-share accuracy against the target annotator: annotator-specific models 87 to 91%, zero-shot model calibrated on 100 labels 76%, another annotator 52%, zero-shot model as is 41%">
+        <text class="pa-t" x="10" y="14">Trained on annotator</text><text class="pa-tb" x="190" y="14" text-anchor="end">87–91%</text><rect x="10" y="18" width="160.2" height="7" rx="2" class="pa-solid"/><text class="pa-t" x="10" y="41">Zero-shot, 100 labels</text><text class="pa-tb" x="190" y="41" text-anchor="end">76%</text><rect x="10" y="45" width="136.8" height="7" rx="2" class="pa-mid"/><text class="pa-t" x="10" y="68">Another annotator</text><text class="pa-tb" x="190" y="68" text-anchor="end">52%</text><rect x="10" y="72" width="93.6" height="7" rx="2" class="pa-mid"/><text class="pa-t" x="10" y="95">Zero-shot as is</text><text class="pa-tb" x="190" y="95" text-anchor="end">41%</text><rect x="10" y="99" width="73.8" height="7" rx="2" class="pa-mid"/>
+      </svg></div>
+      <h4><span class="stage-n">5</span>Check the models</h4>
+      <p>The paper scores how well each source reproduces an annotator's topic stance shares. A model trained on the annotator does best. About 100 labels are enough to calibrate a zero-shot model.</p>
+    </li>
+    </ol>
+  </div>
   <h3>Main findings</h3>
   <ul class="rqs">
     <li><span class="rq">RQ1</span><div><b>Three of five annotators label consistently.</b> Avery, Jack and Michael (A1–A3) reverse sides on 1–3% of stance-taking comments; A4 and A5 do so on 17–20%.</div></li>
